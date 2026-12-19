@@ -1,0 +1,3 @@
+document.querySelectorAll('.art img').forEach(img=>{const fail=()=>img.hidden=true;img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
+const share=document.querySelector('[data-share]');
+share?.addEventListener('click',async()=>{const toast=document.querySelector('.toast');try{if(navigator.share){await navigator.share({title:document.title,url:location.href});return}await navigator.clipboard.writeText(location.href);toast.textContent='Link copied';}catch(e){if(e.name==='AbortError')return;toast.textContent='Copy the address from your browser.'}toast.hidden=false;setTimeout(()=>toast.hidden=true,3500)});

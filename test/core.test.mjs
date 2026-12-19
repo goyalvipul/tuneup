@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seed,validateCatalog} from '../lib/catalog.mjs';
+import {publicPage} from '../lib/render.mjs';
+import {authorized} from '../api/admin.js';
+import go from '../api/go.js';
+import page from '../api/page.js';
+const clone=()=>structuredClone(seed);
+function mock(){return {headers:{},setHeader(k,v){this.headers[k]=v},end(v){this.body=v}}}
+test('seed valid and artist links preserved',()=>{assert.deepEqual(validateCatalog(seed),seed)});
+test('unsafe schemes and lookalike hosts rejected',()=>{for(const value of ['javascript:alert(1)','https://open.spotify.com.evil.example/artist/x']){const c=clone();c.artists[0].links.spotify=value;assert.throws(()=>validateCatalog(c))}});
+test('release rejects artist profile URL and allows track',()=>{const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{spotify:seed.artists[0].links.spotify}}];assert.throws(()=>validateCatalog(c));c.artists[0].releases[0].links.spotify='https://open.spotify.com/track/abc123';assert.equal(validateCatalog(c).artists[0].releases.length,1)});
+test('reject duplicate slugs and reserved paths',()=>{const c=clone();c.artists.push(clone().artists[0]);assert.throws(()=>validateCatalog(c));c.artists.pop();c.artists[0].slug='studio';assert.throws(()=>validateCatalog(c))});
+test('escaped server rendered content and release route',()=>{const c=clone();c.artists[0].name='<script>alert(1)</script>';const html=publicPage(c.artists[0]);assert.ok(!html.includes('<script>alert(1)'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('/go/mehak/profile/spotify'))});
+test('token authorization fails closed',()=>{const s='a'.repeat(32);assert.equal(authorized('Bearer '+s,s),true);assert.equal(authorized('Bearer '+s,'short'),false);assert.equal(authorized('Bearer '+s.slice(1),s),false);assert.equal(authorized(undefined,s),false)});
+test('redirect uses configured URL only',async()=>{const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform:'spotify'}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,seed.artists[0].links.spotify);const bad=mock();await go({method:'GET',query:{artist:'mehak',release:'missing',platform:'spotify',url:'https://evil.example'}},bad);assert.equal(bad.statusCode,404)});
+test('missing release gets real 404',async()=>{const res=mock();await page({method:'GET',query:{artist:'mehak',release:'missing'}},res);assert.equal(res.statusCode,404)});
+test('root redirects to artist',async()=>{const res=mock();await page({method:'GET',query:{}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,'/mehak')});

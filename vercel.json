@@ -1,0 +1,50 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/studio",
+      "destination": "/api/page?path=studio"
+    },
+    {
+      "source": "/go/:artist/:release/:platform",
+      "destination": "/api/go?artist=:artist&release=:release&platform=:platform"
+    },
+    {
+      "source": "/:artist([a-z0-9-]+)/:release([a-z0-9-]+)",
+      "destination": "/api/page?artist=:artist&release=:release"
+    },
+    {
+      "source": "/:artist([a-z0-9-]+)",
+      "destination": "/api/page?artist=:artist"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self'; media-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ]
+}
