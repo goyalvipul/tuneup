@@ -1,12 +1,12 @@
 let token='',data,analytics=[],artistIndex=0,releaseIndex=-1,dirty=false;
 const editor=document.querySelector('#editor'),status=document.querySelector('#status'),login=document.querySelector('#login');
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const platforms={spotify:'Spotify',youtube:'YouTube Music',apple:'Apple Music',amazon:'Amazon Music',deezer:'Deezer',tidal:'TIDAL',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',website:'Website'};
+const platforms={spotify:'Spotify',youtube:'YouTube Music',youtube_channel:'YouTube',apple:'Apple Music',amazon:'Amazon Music',deezer:'Deezer',tidal:'TIDAL',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',website:'Website'};
 const artist=()=>data.artists[artistIndex],release=()=>artist().releases[releaseIndex];
 const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const field=(key,label,val,wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+'<input data-field="'+key+'" value="'+E(val)+'"></label>';
 const textarea=(key,label,val)=>'<label class="wide">'+label+'<textarea data-field="'+key+'">'+E(val)+'</textarea></label>';
-const linkFields=(obj,kind)=>Object.entries(platforms).filter(([k])=>kind==='artist'||!['instagram','facebook','tiktok','website'].includes(k)).map(([k,n])=>'<label>'+n+' URL<input type="url" data-link="'+k+'" value="'+E(obj.links[k]||'')+'" placeholder="https://"></label>').join('');
+const linkFields=(obj,kind)=>Object.entries(platforms).filter(([k])=>kind==='artist'||!['instagram','facebook','tiktok','website','youtube_channel'].includes(k)).map(([k,n])=>'<label>'+n+' URL<input type="url" data-link="'+k+'" value="'+E(obj.links[k]||'')+'" placeholder="https://"></label>').join('');
 function mark(){dirty=true;status.textContent='Unsaved changes';}
 async function api(method,body){const res=await fetch('/api/admin',{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const obj=await res.json();if(!res.ok)throw Error(obj.error||'Request failed');return obj}
 function render(){const a=artist(),r=release();
