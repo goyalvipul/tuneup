@@ -23,3 +23,6 @@ Desktop asymmetrical 5:6 artist artwork and content; 1120px maximum. Top masthea
 Opacity/transform only; staggered reveal under 300ms, weighty eased press. No continuous distraction; subtle shimmer only while loading, respect reduced motion. No layout-affecting animation.
 ## 7. Never do
 No pure black, neon glows, emojis, fake stats, generic 3-card grids, gradient headlines, overlapping text, filler copy, custom cursors, generic serif, Inter, broken stock photos or centered desktop hero. 
+
+## 8. Public profile refinement
+A compact, top-aligned image/content split eliminates blank space even with many destinations. Artist heading is fluid to its content column (2–3.25rem), not the viewport; Mehak Thakur fits on one line on ordinary desktop and mobile widths, and longer names can wrap naturally. Use warm porcelain (#F7F6F2) music rows with dark ink and a clear Listen action. Group YouTube and social/website destinations under Watch & follow, and affiliate commerce in its own Shop block. Provider recognition is an explicit exception to single-accent guidance: color only small icon tiles with familiar provider hues, not the whole canvas. Use lightweight local service-inspired pictograms rather than third-party logo assets or hotlinked images. Touch targets stay above 44px; long labels wrap instead of shrinking.

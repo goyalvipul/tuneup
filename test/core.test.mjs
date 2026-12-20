@@ -33,3 +33,10 @@ test('Amazon storefront is separate from music and carries affiliate disclosure'
  const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform:'amazon_storefront'}},res);assert.equal(res.headers.Location,a.links.amazon_storefront);
  const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{amazon_storefront:a.links.amazon_storefront}}];assert.throws(()=>validateCatalog(c));c.artists[0].releases=[];c.artists[0].links.amazon_storefront='https://www.amazon.com/not-a-storefront';assert.throws(()=>validateCatalog(c));
 });
+
+test('public profile groups listening, social and shopping destinations',()=>{
+ const html=publicPage(seed.artists[0]);assert.ok(html.includes('<h1 class="artist-title">Mehak Thakur</h1>'));
+ assert.ok(html.includes('data-platform="spotify"'));assert.ok(html.includes('data-platform="instagram"'));assert.ok(html.includes('Watch &amp; follow'));assert.ok(html.includes('class="listen-section shop-section"'));
+ assert.ok(/class="social" data-platform="youtube_channel"/.test(html));assert.ok(!/class="listen music-link" data-platform="youtube_channel"/.test(html));
+ assert.ok(!html.includes('Made with TuneUp'));assert.ok(!html.includes('Official artist links</p>'));
+});
