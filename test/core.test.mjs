@@ -26,3 +26,10 @@ test('matching artist destinations are validated, displayed and redirected',asyn
  for(const platform of ['anghami','audiomack']){const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{[platform]:a.links[platform]}}];assert.throws(()=>validateCatalog(c));c.artists[0].links[platform]='https://evil.example/artist';assert.throws(()=>validateCatalog(c))}
 });
 test('new services accept release-specific URLs',()=>{const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{anghami:'https://play.anghami.com/song/12345',audiomack:'https://audiomack.com/mehak-thakur-6a61bfc375a3c/song/rani-of-the-vikings'}}];assert.equal(validateCatalog(c).artists[0].releases.length,1)});
+
+test('Amazon storefront is separate from music and carries affiliate disclosure',async()=>{
+ const a=seed.artists[0];assert.equal(a.links.amazon_storefront,'https://www.amazon.com/shop/mehakviking');assert.ok(a.links.amazon.startsWith('https://music.amazon.com/'));
+ const html=publicPage(a);assert.ok(html.includes('/go/mehak/profile/amazon_storefront'));assert.ok(html.includes('As an Amazon Associate I earn from qualifying purchases.'));assert.ok(html.includes('noopener noreferrer sponsored'));
+ const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform:'amazon_storefront'}},res);assert.equal(res.headers.Location,a.links.amazon_storefront);
+ const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{amazon_storefront:a.links.amazon_storefront}}];assert.throws(()=>validateCatalog(c));c.artists[0].releases=[];c.artists[0].links.amazon_storefront='https://www.amazon.com/not-a-storefront';assert.throws(()=>validateCatalog(c));
+});
