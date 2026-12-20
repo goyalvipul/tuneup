@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import page from './api/page.js';
 import admin from './api/admin.js';
 import go from './api/go.js';
-const files={'/style.css':'text/css','/app.js':'text/javascript','/admin.js':'text/javascript','/favicon.svg':'image/svg+xml'};
+const files={'/style.css':'text/css','/app.js':'text/javascript','/theme.js':'text/javascript','/admin.js':'text/javascript','/favicon.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
  try{
  const u=new URL(req.url,'http://localhost');const path=u.pathname;

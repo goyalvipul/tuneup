@@ -1,7 +1,9 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {seed,validateCatalog} from '../lib/catalog.mjs';
-import {publicPage} from '../lib/render.mjs';
+import {publicPage,studioPage} from '../lib/render.mjs';
 import {authorized} from '../api/admin.js';
 import go from '../api/go.js';
 import page from '../api/page.js';
@@ -39,4 +41,27 @@ test('public profile groups listening, social and shopping destinations',()=>{
  assert.ok(html.includes('data-platform="spotify"'));assert.ok(html.includes('data-platform="instagram"'));assert.ok(html.includes('Watch &amp; follow'));assert.ok(html.includes('class="listen-section shop-section"'));
  assert.ok(/class="social" data-platform="youtube_channel"/.test(html));assert.ok(!/class="listen music-link" data-platform="youtube_channel"/.test(html));
  assert.ok(!html.includes('Made with TuneUp'));assert.ok(!html.includes('Official artist links</p>'));
+});
+
+test('public page offers CSP-compatible theme control, studio stays dark',()=>{
+ const html=publicPage(seed.artists[0]);
+ assert.ok(html.includes('data-theme="system"'));
+ assert.ok(html.includes('<script src="/theme.js"></script>'));
+ assert.ok(html.indexOf('/theme.js')<html.indexOf('/style.css'));
+ assert.ok(html.includes('data-theme-toggle'));
+ assert.ok(!studioPage().includes('data-theme-toggle'));
+ assert.ok(!studioPage().includes('/theme.js'));
+});
+
+test('theme respects OS preference, explicit choice, reload, and storage failures',()=>{
+ const code=readFileSync(new URL('../public/theme.js',import.meta.url),'utf8');const store=new Map();
+ function launch(osLight,blocked=false){
+  const root={dataset:{theme:'system'}},label={},button={hidden:true,setAttribute(){},querySelector(){return label},addEventListener(n,fn){this.click=fn}},meta={setAttribute(k,v){this.color=v}};
+  const media={matches:osLight,addEventListener(n,fn){this.change=fn}};
+  let ready;const document={documentElement:root,querySelector(s){return s.startsWith('meta')?meta:button},addEventListener(n,fn){ready=fn}};
+  const localStorage={getItem(k){if(blocked)throw Error();return store.get(k)},setItem(k,v){if(blocked)throw Error();store.set(k,v)}};
+  runInNewContext(code,{document,window:{matchMedia:()=>media},localStorage});ready();return {root,button,media,label,meta};
+ }
+ const first=launch(true);assert.equal(first.root.dataset.theme,'light');assert.equal(first.button.hidden,false);assert.equal(first.label.textContent,'Dark');first.media.matches=false;first.media.change();assert.equal(first.root.dataset.theme,'dark');first.button.click();assert.equal(first.root.dataset.theme,'light');assert.equal(store.get('tuneup-theme'),'light');assert.equal(launch(false).root.dataset.theme,'light');
+ const blocked=launch(false,true);blocked.button.click();assert.equal(blocked.root.dataset.theme,'light');
 });

@@ -44,3 +44,28 @@
 .affiliate-note{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0}
 @media(max-width:767px){.public-hero{grid-template-columns:minmax(0,1fr);gap:20px}.public-hero>.art{aspect-ratio:5/4;max-height:320px;border-radius:12px}.public-hero>.art img{object-position:center 27%}.public-hero .hero-copy{gap:20px}.public-hero .identity h1{font-size:clamp(2rem,9.2cqi,3.25rem)}.public-hero .listen{min-height:56px;gap:9px;padding:7px 9px}.public-hero .listen strong{font-size:15px}.public-hero .link-action{padding:6px 8px}.public-hero .social{font-size:13px;padding:6px 8px}}
 @media(max-width:350px){.public-hero .listen{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}.public-hero .platform-icon{width:34px;height:34px}.public-hero .link-action{font-size:11px;padding:6px}.public-hero .link-action svg{width:12px;height:12px}.public-hero .socials{grid-template-columns:1fr}}
+
+/* Public theme tokens: the same visual hierarchy, calibrated to each canvas. */
+:root[data-theme]{--row-bg:#202023;--row-hover:#29292d;--action-bg:#303035;--action-ink:#e2e0da;--shop-bg:#28241e;--shop-hover:#332b22;--shop-line:#51422f;--shop-action:#3b3022;--shop-ink:#ead1a8;--row-tint:7%;--hover-tint:12%;--release-hover:#2b2a29}
+:root[data-theme="light"]{color-scheme:light;--bg:#f7f6f3;--surface:#fff;--ink:#252426;--muted:#605e62;--line:#dedbd6;--gold:#835b2d;--row-bg:#ffffff;--row-hover:#f2f1ed;--action-bg:#eeece7;--action-ink:#343237;--shop-bg:#f8efdF;--shop-hover:#f3e4cb;--shop-line:#d9c29f;--shop-action:#ecdcc0;--shop-ink:#503918;--row-tint:3%;--hover-tint:7%;--release-hover:#f0eee9}
+@media(prefers-color-scheme:light){:root[data-theme="system"]{color-scheme:light;--bg:#f7f6f3;--surface:#fff;--ink:#252426;--muted:#605e62;--line:#dedbd6;--gold:#835b2d;--row-bg:#ffffff;--row-hover:#f2f1ed;--action-bg:#eeece7;--action-ink:#343237;--shop-bg:#f8efdF;--shop-hover:#f3e4cb;--shop-line:#d9c29f;--shop-action:#ecdcc0;--shop-ink:#503918;--row-tint:3%;--hover-tint:7%;--release-hover:#f0eee9}}
+.mast-actions{display:flex;align-items:center;gap:8px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:100px;font-size:13px;font-weight:650}
+.theme-toggle:hover{border-color:var(--gold);background:var(--row-hover,var(--surface))}
+.theme-toggle svg{display:block;width:19px;height:19px}
+.theme-toggle .theme-moon{display:none}
+:root[data-theme="light"] .theme-toggle .theme-sun{display:none}
+:root[data-theme="light"] .theme-toggle .theme-moon{display:block}
+:root[data-theme] .public-hero .listen{background:var(--row-bg);background:color-mix(in srgb,var(--row-bg),var(--platform-bg,var(--row-bg)) var(--row-tint));border-color:var(--line);color:var(--ink)}
+:root[data-theme] .public-hero .listen:hover{background:var(--row-hover);background:color-mix(in srgb,var(--row-hover),var(--platform-bg,var(--row-hover)) var(--hover-tint));border-color:var(--gold);box-shadow:none}
+:root[data-theme] .public-hero .listen small{color:var(--muted)}
+:root[data-theme] .public-hero .link-action{background:var(--action-bg);color:var(--action-ink)}
+:root[data-theme] .public-hero .social{background:var(--row-bg);background:color-mix(in srgb,var(--row-bg),var(--platform-bg,var(--row-bg)) var(--row-tint));border-color:var(--line)}
+:root[data-theme] .public-hero .social:hover{background:var(--row-hover);border-color:var(--gold)}
+:root[data-theme] .public-hero .shop-link{background:var(--shop-bg);border-color:var(--shop-line)}
+:root[data-theme] .public-hero .shop-link:hover{background:var(--shop-hover);border-color:var(--gold)}
+:root[data-theme] .public-hero .shop-link .link-action{background:var(--shop-action);color:var(--shop-ink)}
+:root[data-theme] .release-row:hover{background:var(--release-hover)}
+:root[data-theme="light"] .primary{color:#fff}
+@media(max-width:767px){.theme-toggle{min-width:44px;min-height:44px;padding:0 12px}.theme-label{display:none}.mast-actions{gap:6px}}
+:root[data-theme] a,:root[data-theme] button{transition-property:transform}
