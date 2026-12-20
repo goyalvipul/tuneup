@@ -1,7 +1,7 @@
 let token='',data,analytics=[],artistIndex=0,releaseIndex=-1,dirty=false;
 const editor=document.querySelector('#editor'),status=document.querySelector('#status'),login=document.querySelector('#login');
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const platforms={spotify:'Spotify',youtube:'YouTube Music',youtube_channel:'YouTube',apple:'Apple Music',amazon:'Amazon Music',deezer:'Deezer',tidal:'TIDAL',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',website:'Website'};
+const platforms={spotify:'Spotify',youtube:'YouTube Music',youtube_channel:'YouTube',apple:'Apple Music',amazon:'Amazon Music',anghami:'Anghami',audiomack:'Audiomack',deezer:'Deezer',tidal:'TIDAL',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',website:'Website'};
 const artist=()=>data.artists[artistIndex],release=()=>artist().releases[releaseIndex];
 const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const field=(key,label,val,wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+'<input data-field="'+key+'" value="'+E(val)+'"></label>';

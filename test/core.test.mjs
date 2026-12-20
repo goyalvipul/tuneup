@@ -18,3 +18,11 @@ test('missing release gets real 404',async()=>{const res=mock();await page({meth
 test('root redirects to artist',async()=>{const res=mock();await page({method:'GET',query:{}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,'/mehak')});
 
 test('YouTube channel is separate from YouTube Music and routes correctly',async()=>{const a=seed.artists[0];assert.equal(a.links.youtube_channel,'https://youtube.com/@mehakviking?si=ROBZd4vhHpZ-V9bM');assert.ok(a.links.youtube.startsWith('https://music.youtube.com/'));const html=publicPage(a);assert.ok(html.includes('/go/mehak/profile/youtube_channel'));assert.ok(html.includes('Watch videos'));const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform:'youtube_channel'}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,a.links.youtube_channel);const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{youtube_channel:a.links.youtube_channel}}];assert.throws(()=>validateCatalog(c))});
+
+test('matching artist destinations are validated, displayed and redirected',async()=>{
+ const a=seed.artists[0],expected={amazon:'https://music.amazon.com/artists/B0GLH7BZ1G/mehak-thakur',anghami:'https://play.anghami.com/artist/29434287',audiomack:'https://audiomack.com/mehak-thakur-6a61bfc375a3c',instagram:'https://www.instagram.com/mehakviking/'};
+ const html=publicPage(a);
+ for(const [platform,url] of Object.entries(expected)){assert.equal(a.links[platform],url);assert.ok(html.includes('/go/mehak/profile/'+platform));const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,url)}
+ for(const platform of ['anghami','audiomack']){const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{[platform]:a.links[platform]}}];assert.throws(()=>validateCatalog(c));c.artists[0].links[platform]='https://evil.example/artist';assert.throws(()=>validateCatalog(c))}
+});
+test('new services accept release-specific URLs',()=>{const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{anghami:'https://play.anghami.com/song/12345',audiomack:'https://audiomack.com/mehak-thakur-6a61bfc375a3c/song/rani-of-the-vikings'}}];assert.equal(validateCatalog(c).artists[0].releases.length,1)});
