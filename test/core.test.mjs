@@ -29,16 +29,17 @@ test('matching artist destinations are validated, displayed and redirected',asyn
 });
 test('new services accept release-specific URLs',()=>{const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{anghami:'https://play.anghami.com/song/12345',audiomack:'https://audiomack.com/mehak-thakur-6a61bfc375a3c/song/rani-of-the-vikings'}}];assert.equal(validateCatalog(c).artists[0].releases.length,1)});
 
-test('Amazon storefront is separate from music and carries affiliate disclosure',async()=>{
+test('Mehak storefront is hidden while its URL and other artists’ storefronts are preserved',async()=>{
  const a=seed.artists[0];assert.equal(a.links.amazon_storefront,'https://www.amazon.com/shop/mehakviking');assert.ok(a.links.amazon.startsWith('https://music.amazon.com/'));
- const html=publicPage(a);assert.ok(html.includes('/go/mehak/profile/amazon_storefront'));assert.ok(html.includes('As an Amazon Associate I earn from qualifying purchases.'));assert.ok(html.includes('noopener noreferrer sponsored'));
+ const html=publicPage(a);assert.ok(!html.includes('amazon_storefront'));assert.ok(!html.includes('shop-section'));assert.ok(!html.includes('As an Amazon Associate'));assert.ok(html.includes('/go/mehak/profile/amazon'));
+ const other=publicPage({...a,slug:'other-artist'});assert.ok(other.includes('/go/other-artist/profile/amazon_storefront'));assert.ok(other.includes('As an Amazon Associate I earn from qualifying purchases.'));assert.ok(other.includes('noopener noreferrer sponsored'));
  const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform:'amazon_storefront'}},res);assert.equal(res.headers.Location,a.links.amazon_storefront);
  const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{amazon_storefront:a.links.amazon_storefront}}];assert.throws(()=>validateCatalog(c));c.artists[0].releases=[];c.artists[0].links.amazon_storefront='https://www.amazon.com/not-a-storefront';assert.throws(()=>validateCatalog(c));
 });
 
-test('public profile groups listening, social and shopping destinations',()=>{
+test('public Mehak profile groups listening and social destinations without shopping',()=>{
  const html=publicPage(seed.artists[0]);assert.ok(html.includes('<h1 class="artist-title">Mehak Thakur</h1>'));
- assert.ok(html.includes('data-platform="spotify"'));assert.ok(html.includes('data-platform="instagram"'));assert.ok(html.includes('Watch &amp; follow'));assert.ok(html.includes('class="listen-section shop-section"'));
+ assert.ok(html.includes('data-platform="spotify"'));assert.ok(html.includes('data-platform="instagram"'));assert.ok(html.includes('Watch &amp; follow'));assert.ok(!html.includes('class="listen-section shop-section"'));
  assert.ok(/class="social" data-platform="youtube_channel"/.test(html));assert.ok(!/class="listen music-link" data-platform="youtube_channel"/.test(html));
  assert.ok(!html.includes('Made with TuneUp'));assert.ok(!html.includes('Official artist links</p>'));
 });
