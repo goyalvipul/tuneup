@@ -2,7 +2,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-import {seed,validateCatalog} from '../lib/catalog.mjs';
+import {seed,validateCatalog,withMehakSocialDefaults} from '../lib/catalog.mjs';
 import {publicPage,studioPage} from '../lib/render.mjs';
 import {authorized} from '../api/admin.js';
 import go from '../api/go.js';
@@ -65,4 +65,19 @@ test('theme respects OS preference, explicit choice, reload, and storage failure
  }
  const first=launch(true);assert.equal(first.root.dataset.theme,'light');assert.equal(first.button.hidden,false);assert.equal(first.label.textContent,'Dark');first.media.matches=false;first.media.change();assert.equal(first.root.dataset.theme,'dark');first.button.click();assert.equal(first.root.dataset.theme,'light');assert.equal(store.get('tuneup-theme'),'light');assert.equal(launch(false).root.dataset.theme,'light');
  const blocked=launch(false,true);blocked.button.click();assert.equal(blocked.root.dataset.theme,'light');
+});
+
+test('Mehak Threads and TikTok are social links with exact destinations',async()=>{
+ const a=seed.artists[0],html=publicPage(a);
+ for(const [platform,url] of Object.entries({threads:'https://www.threads.com/@mehakviking',tiktok:'https://www.tiktok.com/@mehakviking'})){
+  assert.equal(a.links[platform],url);assert.ok(html.includes('class="social" data-platform="'+platform+'"'));assert.ok(!html.includes('class="listen music-link" data-platform="'+platform+'"'));
+  const res=mock();await go({method:'GET',query:{artist:'mehak',release:'profile',platform}},res);assert.equal(res.statusCode,302);assert.equal(res.headers.Location,url);
+  const c=clone();c.artists[0].releases=[{slug:'song',title:'Song',links:{[platform]:url}}];assert.throws(()=>validateCatalog(c));
+  c.artists[0].releases=[];c.artists[0].links[platform]='https://evil.example/@mehakviking';assert.throws(()=>validateCatalog(c));
+ }
+ assert.ok(!html.includes('shop-section'));
+});
+test('existing catalogs inherit missing Mehak social links without changing custom URLs or other artists',()=>{
+ const c=clone();delete c.artists[0].links.threads;c.artists[0].links.tiktok='https://www.tiktok.com/@custom';const other={...structuredClone(c.artists[0]),slug:'other-artist'};c.artists.push(other);
+ const result=withMehakSocialDefaults(validateCatalog(c));assert.equal(result.artists[0].links.threads,seed.artists[0].links.threads);assert.equal(result.artists[0].links.tiktok,'https://www.tiktok.com/@custom');assert.deepEqual(result.artists[1],other);assert.equal(c.artists[0].links.threads,undefined);
 });
